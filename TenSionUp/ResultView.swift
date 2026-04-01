@@ -63,6 +63,15 @@ struct ResultView: View {
                                 y: .value("사람", data.name))
                     }
                 }
+                .chartXAxis {
+                    AxisMarks { value in
+                        AxisValueLabel {
+                            if let seconds = value.as(Int.self) {
+                                Text(formatTime(seconds))
+                            }
+                        }
+                    }
+                }
                 .padding(.vertical, 20)
             }
             .padding(.horizontal, 16)
@@ -85,10 +94,15 @@ struct ResultView: View {
             }
             .padding(.bottom, 20)
             
-            
-             Spacer()
+            Spacer()
             
         }
+    }
+    
+    func formatTime(_ seconds: Int) -> String {
+        let m = seconds / 60
+        let s = seconds % 60
+        return String(format: "%02d:%02d", m, s)
     }
 }
 
