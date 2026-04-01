@@ -35,7 +35,6 @@ struct ContentView: View {
         var originSecond: Int {
             remaining % 60
         }
-
     
     @State var pastSeconds = 0
 //    @State var showMinute: Int = 3 // TODO: totalSeconds / 60
@@ -112,6 +111,16 @@ struct ContentView: View {
                 }
             }
             
+            // SelectedSpeakerView 로 넘겨주기
+            if let index = selectedSpeakerIndex {
+                SelectedSpeakerView(
+                    speaker: $speakers[index],
+                    selectedSpeakerID: $selectedSpeakerID,
+                    startTimer: startTimer,
+                    pauseTimer: pauseTimer
+                )
+            }
+            
             if selectedSpeakerID == nil {
                 
                 Text("말할 사람을 선택해주세요 !")
@@ -134,90 +143,6 @@ struct ContentView: View {
             Spacer()
             
             }
-        .overlay {
-            if let index = selectedSpeakerIndex {
-                Button {
-                    selectedSpeakerID = nil
-                } label: {
-                    VStack {
-                        Text(" 다 들 주 목 !")
-                            .font(Font.title3)
-                            .foregroundStyle(Color.black.opacity(0.7))
-                            .padding(.top, 7)
-                        
-                        Text(speakers[index].name)
-                            .font(Font.largeTitle)
-                            .foregroundStyle(Color.black.opacity(0.7))
-                            .bold()
-                            .padding(.top, 3)
-                        
-                        Image(speakers[index].image)
-                        
-                        VStack {
-                            // 시간 보여줌 State 변수
-                            //            Text("\(showMinute) : \(showSecond)")
-                            
-                            Text(String(format: "%02d : %02d", speakers[index].time / 60, speakers[index].time % 60))
-                                .font(Font.largeTitle)
-                                .foregroundStyle(Color.black)
-                            
-                            switch speakers[index].timeState {
-                            case .notStarted:
-                                Button {
-                                    startTimer()
-                                } label: {
-                                    Label("Start", systemImage: "play.fill")
-                                        .font(Font.title2)
-                                }
-                                .buttonStyle(.borderedProminent)
-                            case .running:
-                                HStack {
-                                    Button {
-                                        pauseTimer()
-                                    } label: {
-                                        Label("Pause", systemImage: "pause.fill")
-                                            .font(Font.title2)
-                                            .foregroundStyle(.black)
-                                            .frame(width: 120)
-                                    }
-                                    .buttonStyle(.bordered)
-                                }
-                            case .paused:
-                                HStack {
-                                    Button {
-                                        startTimer()
-                                    } label: {
-                                        Label("Restart", systemImage: "play.fill")
-                                            .font(Font.title2)
-                                            .foregroundStyle(.black)
-                                            .frame(width: 120)
-                                    }
-                                    .buttonStyle(.bordered)
-                                }
-                            case .ended:
-                                VStack {
-                                    Button {
-                                        selectedSpeakerID = nil
-                                    } label: {
-                                        Label("돌아가기", systemImage: "arrowshape.turn.up.backward.fill")
-                                            .font(Font.title2)
-                                            .foregroundStyle(.black)
-                                            .frame(width: 120)
-                                    }
-                                    .buttonStyle(.bordered)
-                                }
-                            }
-                        }
-                    }
-                    .background(Color.white) // .opacity(0.95)
-                }
-                
-            }
-            //         만약에 selectedSpeacker가 있으면
-            //            여기다 그림을 그린다
-        
-        }
-        .padding()
     }
     
     func startTimer() {
@@ -226,9 +151,7 @@ struct ContentView: View {
         speakers[index].timeState = .running
         
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            
-//            guard let currentIndex = selectedSpeakerIndex else { return }
-            
+                        
             if speakers[index].time > 0 {
                 speakers[index].time -= 1
                 pastSeconds += 1
