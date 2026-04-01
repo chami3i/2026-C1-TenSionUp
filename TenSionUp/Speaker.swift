@@ -18,7 +18,7 @@ struct Speaker: Identifiable, Equatable {
     let id = UUID()
     let name: String
     let image: String
-    var time: Int = 1
+    var time: Int = 10
     var timeState: TimeState = .notStarted
     
     var speakingSeconds: Int = 0

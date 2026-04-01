@@ -8,11 +8,15 @@
 import SwiftUI
 
 struct SelectedSpeakerView : View {
+    @Environment(\.dismiss) var dismiss
     @Binding var speaker: Speaker
-    @Binding var selectedSpeakerID: UUID?
+    @Binding var speakers: [Speaker]
+    @Binding var pastSeconds: Int
+    let index: Int
+    @State private var timer: Timer? = nil
     
-    let startTimer: () -> Void
-    let pauseTimer: () -> Void
+//    let startTimer: () -> Void
+//    let pauseTimer: () -> Void
     
     var body: some View {
         VStack {
@@ -27,14 +31,8 @@ struct SelectedSpeakerView : View {
                 .foregroundStyle(Color.black.opacity(0.7))
                 .bold()
                 .padding(.top, 3)
-            
-            Button {
-                selectedSpeakerID = nil
-            } label: {
-                VStack {
-                    Image(speaker.image)
-                }
-            }
+        
+                Image(speaker.image)
             
             Text(String(format: "%02d : %02d", speaker.time / 60, speaker   .time % 60))
                 .font(Font.largeTitle)
@@ -75,17 +73,61 @@ struct SelectedSpeakerView : View {
                 }
             case .ended:
                 VStack {
-                    Button {
-                        selectedSpeakerID = nil
-                    } label: {
-                        Label("돌아가기", systemImage: "arrowshape.turn.up.backward.fill")
-                            .font(Font.title2)
-                            .foregroundStyle(.black)
-                            .frame(width: 120)
-                    }
-                    .buttonStyle(.bordered)
+                    Text("Time's UP !")
+                        .font(Font.title2)
+                        .bold()
+                        .foregroundStyle(.red)
+                        .frame(width: 120)
+                        .padding(8)
                 }
             }
         }
+        .onDisappear {
+            stopTimerOnExit()
+        }
     }
+    
+    func startTimer() {
+        
+        speaker.timeState = .running
+        timer?.invalidate()
+        
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+                        
+            if speaker.time > 0 {
+                speaker.time -= 1
+                pastSeconds += 1
+            
+                for i in speakers.indices {
+                    if i == index {
+                        speakers[i].speakingSeconds += 1
+                    } else {
+                        speakers[i].listeningSeconds += 1
+                    }
+                }
+
+            } else {
+                speaker.timeState = .ended
+                guard let t = timer else {return}
+                t.invalidate()
+                timer = nil
+            }
+        }
+    }
+    
+    func pauseTimer() {
+        timer?.invalidate()
+        timer = nil
+        speaker.timeState = .paused
+    }
+    
+    func stopTimerOnExit() {
+        timer?.invalidate()
+        timer = nil
+        
+        if speaker.timeState == .running && speaker.time > 0 {
+            speaker.timeState = .paused
+        }
+    }
+    
 }
