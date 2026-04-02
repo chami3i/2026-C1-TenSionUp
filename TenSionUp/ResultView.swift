@@ -11,10 +11,12 @@ import Charts
 struct ResultView: View {
     let speakerData : [Speaker]
     let checklistItems: [String] = [
-        "경청했나요????",
-        "리액션했나요???",
-        "듣는 척 안 하고 잘 들음???"
+        "혼자서 대화를 독점하지 않는다.",
+        "말하는 이와 시선을 맞춘다. (eye-contact)",
+        "듣는 척 하지 않고 집중해서 경청한다."
     ]
+    
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         VStack {
@@ -87,7 +89,7 @@ struct ResultView: View {
                         CheckboxButton()
                         
                         Text(item)
-                            .font(Font.title3)
+                            .font(Font.ChosunGs)
                             .foregroundStyle(Color.black)
                     }
                 }
@@ -96,6 +98,15 @@ struct ResultView: View {
             
             Spacer()
             
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "x.circle")
+                }
+            }
         }
     }
     
