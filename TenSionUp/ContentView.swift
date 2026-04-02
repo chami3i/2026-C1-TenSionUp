@@ -104,7 +104,7 @@ struct ContentView: View {
                                         .scaledToFill()
                                         .frame(width: 100, height: 100)
                                 }
-                                .padding(20)
+                                .padding(16)
                                 .frame(maxWidth: .infinity)
                                 //.background { Color.gray.opacity(0.2) }
                                 
@@ -112,6 +112,7 @@ struct ContentView: View {
                             
                         }
                     }
+                    .padding(.horizontal, 16)
                 }
                 
                 if selectedSpeakerID == nil {
@@ -128,8 +129,12 @@ struct ContentView: View {
                     }
                     .buttonStyle(.bordered)
                     .padding(.top, 15)
-                    .sheet(isPresented: self.$showModal) {
-                        ResultView(speakerData: speakers)
+                    .sheet(isPresented: self.$showModal, onDismiss: {
+                        resetSpeakerData()
+                    }) {
+                        NavigationStack{
+                            ResultView(speakerData: speakers)
+                        }
                     }
                     .alert("회의를 종료하고 결과를 보시겠습니까?", isPresented: $showAlert) {
                         Button("회의 재개하기", role: .cancel) { }
@@ -143,6 +148,16 @@ struct ContentView: View {
                 
             }
         }
+    }
+    
+    func resetSpeakerData() {
+        speakers = [
+            Speaker(name: "CHAEM", image: "chaem"),
+            Speaker(name: "BARA", image: "bara"),
+            Speaker(name: "MOO", image: "moo"),
+            Speaker(name: "NEEKO", image: "neeko")
+        ]
+        pastSeconds = 0
     }
     
 }
