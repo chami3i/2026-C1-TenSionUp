@@ -39,6 +39,7 @@ struct ContentView: View {
     @State var timer: Timer? = nil
     
     @State private var showModal = false
+    @State private var showAlert = false
     
     var body: some View {
         NavigationStack {
@@ -119,16 +120,22 @@ struct ContentView: View {
                         .padding(10)
                     
                     Button {
-                        self.showModal = true
+                        showAlert = true
                     } label: {
                         Label(" 회의 끝내기", systemImage: "arrowshape.right.circle")
                             .font(Font.title2)
                             .foregroundStyle(.black)
                     }
                     .buttonStyle(.bordered)
-                    .padding(.top, 20)
+                    .padding(.top, 15)
                     .sheet(isPresented: self.$showModal) {
                         ResultView(speakerData: speakers)
+                    }
+                    .alert("회의를 종료하고 결과를 보시겠습니까?", isPresented: $showAlert) {
+                        Button("회의 재개하기", role: .cancel) { }
+                        Button("결과 보기", role: .destructive) {
+                            self.showModal = true
+                        }
                     }
                 }
                 
