@@ -61,8 +61,14 @@ struct ResultView: View {
                 
                 Chart {
                     ForEach(speakerData) { data in
-                        BarMark(x: .value("시간", data.listeningSeconds),
-                                y: .value("사람", data.name))
+                        BarMark(
+                            x: .value("시간", data.listeningSeconds),
+                            y: .value("사람", data.name)
+                        )
+                        .annotation(position: .trailing) {
+                            Text(formatTime(data.listeningSeconds))
+                                .font(.caption)
+                        }
                     }
                 }
                 .chartXAxis {

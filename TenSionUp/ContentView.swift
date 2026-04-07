@@ -157,6 +157,7 @@ struct ContentView: View {
             Speaker(name: "MOO", image: "moo"),
             Speaker(name: "NEEKO", image: "neeko")
         ]
+        selectedSpeakerID = nil
         pastSeconds = 0
     }
     
